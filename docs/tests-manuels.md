@@ -7,7 +7,7 @@ Ce document sert à reprendre le projet sur un autre ordinateur, puis à vérifi
 Ce qui n'est pas dans Git (ignoré par `.gitignore`) et doit être transféré à la main, sans passer par le dépôt :
 
 - **`.env`** : copier `.env.example`, puis renseigner les valeurs. Y figurent les jetons Jira, les clés Anthropic et Mistral, et `USINE_CLE_PSEUDO`. Ne jamais le committer ni le coller dans un chat.
-- **`donnees/` et `sorties/`** : générés localement. Ils se recréent à l'identique (graine 42) avec `uv run usine donnees generer --date-generation 2026-10-12`.
+- **`donnees/` et `sorties/`** : générés localement (graine 42), par exemple avec `uv run usine donnees generer --date-generation 2026-10-12`. Avec le code actuel, ce Journal n'est plus celui qui a été injecté dans le projet Jira `DEMO` : les textes des tickets viennent du Corpus définitif (Story 1.9), alors que le site a reçu le Corpus provisoire. Pour retrouver le Journal injecté ou recréer le site Jira : [`recreer-site-jira.md`](recreer-site-jira.md).
 
 Étapes :
 
