@@ -19,7 +19,7 @@ Toutes les données sont **fictives ou publiques**. Aucun nom, libellé, gabarit
 - Conteneur et portage détaillé vers Dataiku et Power Platform : [`docs/portage-detaille.md`](docs/portage-detaille.md)
 - Recréer le site Jira de la démo (données fictives, régénérables) : [`docs/recreer-site-jira.md`](docs/recreer-site-jira.md)
 
-Version 0.13.0 : chaîne de reporting utilisable et testée (CI verte), exécutée sur le projet Jira Cloud `DEMO`, avec une interface web locale (FastAPI + HTML statique) ; les dernières stories sont en cours. Licence MIT.
+Version 0.13.1 : chaîne de reporting utilisable et testée (CI verte), exécutée sur le projet Jira Cloud `DEMO`, avec une interface web locale (FastAPI + HTML statique) ; les dernières stories sont en cours. Licence MIT.
 
 ## Performance (NFR-2)
 
