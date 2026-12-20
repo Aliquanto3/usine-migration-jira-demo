@@ -5,7 +5,49 @@ on:
   pull_request:
 
 jobs:
+  # CI allégée (2026-12-20) : une PR ou un push dont tous les fichiers sont « sans code » (SANS_CODE,
+  # hors EXCEPTIONS) saute la suite complète et ne joue que le job `sans-code`. Au moindre doute (lancement manuel,
+  # nouvelle branche, historique introuvable, liste vide), tout tourne. Un fichier de code, de
+  # configuration ou de workflow touché : tout tourne, comme avant.
+  changements:
+    name: Fichiers touchés
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.tri.outputs.code }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Trier les fichiers modifiés
+        id: tri
+        shell: bash
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+          AVANT: ${{ github.event.before }}
+          # Expressions régulières étendues, appliquées au chemin de chaque fichier modifié.
+          SANS_CODE: '^(_bmad-output/|docs/|[^/]+\.md$)'
+          EXCEPTIONS: '^docs/fiche-outillage\.md$|\.(py|pyi|ts|tsx|js|mjs|cjs|ps1|psm1|sh|bat|cmd)$'
+        run: |
+          fichiers=""
+          if [ "$EVENEMENT" = pull_request ]; then
+            fichiers=$(git diff --no-renames --name-only "origin/$BASE...HEAD") || fichiers=""
+          elif [ "$EVENEMENT" = push ] && [ -n "$AVANT" ] && [ "$AVANT" != 0000000000000000000000000000000000000000 ]; then
+            fichiers=$(git diff --no-renames --name-only "$AVANT" "$GITHUB_SHA") || fichiers=""
+          fi
+          code=true
+          if [ -n "$fichiers" ]; then
+            printf '%s\n' "$fichiers"
+            code=$(printf '%s\n' "$fichiers" | awk '$0 !~ ENVIRON["SANS_CODE"] || (ENVIRON["EXCEPTIONS"] != "" && $0 ~ ENVIRON["EXCEPTIONS"]) { c = 1 } END { print (c ? "true" : "false") }')
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   qualite:
+    needs: changements
+    if: ${{ !cancelled() && (needs.changements.result != 'success' || needs.changements.outputs.code != 'false') }}
     name: Qualité (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -59,3 +101,33 @@ jobs:
           | tar -xz gitleaks
       - name: Recherche de secrets dans tout l'historique
         run: ./gitleaks git --redact --verbose --exit-code 1 .
+
+  # PR sans code : le contrôle des chemins de lane (AD-21) et son test, qui lisent
+  # `_bmad-output/`. gitleaks (job `secrets`) tourne toujours, code ou pas.
+  sans-code:
+    name: Contrôles des fichiers sans code
+    needs: changements
+    if: needs.changements.outputs.code == 'false'
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.0"
+          python-version: "3.12"
+      - name: Installation
+        run: uv sync --locked
+      - name: Test du contrôle des lanes
+        run: uv run pytest -q --tb=short tests/depot/test_controle_lanes.py
+      - name: Contrôle des chemins de la lane (AD-21)
+        if: startsWith(github.head_ref || github.ref_name, 'lane/')
+        shell: bash
+        env:
+          BRANCHE: ${{ github.head_ref || github.ref_name }}
+        run: >
+          uv run python .github/scripts/controle_lanes.py
+          --branche "$BRANCHE" --base origin/main
