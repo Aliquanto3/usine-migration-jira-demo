@@ -10,7 +10,7 @@ Démonstrateur personnel : automatiser le reporting d'une usine de migration de 
 
 *Interface web actuelle (`uv run usine ui`), en Mode repli sur le Passage fictif de `demo/repli/` : la météo de chaque Entité, calculée par règles depuis Jira. La capture suit le thème de GitHub, sombre ou clair.*
 
-Démo animée de 20 secondes, en thème sombre : [`docs/media/demo-agent.gif`](docs/media/demo-agent.gif). Elle montre la carte météo, puis l'Agent. Sa réponse cite des chiffres et des tickets, chacun vérifié contre les données du Passage (« Contrôle : conforme »), et ses outils appelés sont affichés. Une question sans donnée pour y répondre est refusée (« Hors périmètre : aucune donnée inventée »). En Mode repli, les réponses sont celles enregistrées lors d'une répétition, rejouées sans LLM.
+Démo animée de 20 secondes, en thème sombre : [`docs/media/demo-agent.gif`](docs/media/demo-agent.gif). Elle montre la carte météo, puis l'Agent. Sa réponse cite des chiffres et des tickets, chacun vérifié contre les données du Passage (« Contrôle : conforme »), et ses outils appelés sont affichés. Une question sans donnée pour y répondre est refusée (« Hors périmètre : aucune donnée inventée »). En Mode repli, les réponses sont celles enregistrées lors d'une répétition, rejouées sans LLM. Pour la refaire après un changement d'interface : `uv run python -m outils.capturer_gif` (Edge requis).
 
 Toutes les données sont **fictives ou publiques**. Aucun nom, libellé, gabarit ni règle d'une organisation réelle.
 
